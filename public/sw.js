@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'sokerireport-shell-';
-const CACHE = `${CACHE_PREFIX}v6`;
+const CACHE = `${CACHE_PREFIX}v7`;
 const SHARE_CACHE = 'sokerireport-share';
 const BASE = new URL('./', self.location.href).pathname;
 const PRECACHE = [
@@ -17,12 +17,36 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
+      const cached = new Set();
       // One missing optional asset must not fail the whole install.
-      await Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {})));
+      const add = (url) => {
+        const href = new URL(url, `${self.location.origin}${BASE}`).href;
+        cached.add(href);
+        return cache.add(href).catch(() => {});
+      };
+      await Promise.all(PRECACHE.map(add));
+
+      // The build writes every hashed asset to sw-assets.json. The PDF path needs
+      // it: pdf.js and its 1.3 MB worker are lazy imports, so they are absent from
+      // index.html and a visitor who opens a PDF offline would otherwise fail.
+      // (pdfjs-dist's WASM decoders only serve image data, never text extraction,
+      // and the build emits none of them.)
+      try {
+        const response = await fetch(`${BASE}sw-assets.json`, { cache: 'no-store' });
+        if (response.ok) {
+          const assets = await response.json();
+          if (Array.isArray(assets)) {
+            await Promise.all(assets.filter((asset) => typeof asset === 'string').map(add));
+          }
+        }
+      } catch {
+        /* fall back to the document below */
+      }
 
       // The first page load happens before this worker controls it, so collect the
       // hashed scripts and styles from the document here. Without this a cold
-      // offline load has the HTML but no app to run in it.
+      // offline load has the HTML but no app to run in it. The manifest above
+      // already covers these; the scan keeps an older build working.
       try {
         const response = await fetch(`${BASE}index.html`, { cache: 'no-store' });
         if (response.ok) {
@@ -32,7 +56,8 @@ self.addEventListener('install', (event) => {
             const value = match[1];
             if (!/\.(?:js|css|woff2?)(?:\?|$)/.test(value)) continue;
             try {
-              assets.add(new URL(value, `${self.location.origin}${BASE}`).href);
+              const href = new URL(value, `${self.location.origin}${BASE}`).href;
+              if (!cached.has(href)) assets.add(href);
             } catch {
               /* ignore malformed asset URLs */
             }

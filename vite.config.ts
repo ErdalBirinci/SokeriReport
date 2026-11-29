@@ -1,4 +1,6 @@
-import { defineConfig } from 'vite';
+import { readdir, writeFile } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const CSP = [
@@ -15,10 +17,49 @@ const CSP = [
   "form-action 'none'",
 ].join('; ');
 
+/**
+ * Asset names are hashed by the build, so the service worker cannot list them
+ * itself: pdf.js and its worker are lazy imports that never appear in
+ * index.html, and a visitor who opens a PDF offline after a first visit that
+ * never needed one would hit a missing chunk. Publish the built asset list next
+ * to the worker and let it precache that.
+ */
+function offlinePrecacheManifest(): Plugin {
+  let outDir = 'dist';
+
+  return {
+    name: 'offline-precache-manifest',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    async closeBundle() {
+      const assetDir = join(outDir, 'assets');
+      const files: string[] = [];
+      const walk = async (dir: string): Promise<void> => {
+        for (const entry of await readdir(dir, { withFileTypes: true })) {
+          const full = join(dir, entry.name);
+          if (entry.isDirectory()) await walk(full);
+          else if (entry.isFile()) files.push(relative(outDir, full).split(sep).join('/'));
+        }
+      };
+
+      try {
+        await walk(assetDir);
+      } catch {
+        // A build without assets still gets an empty list, not a failed build.
+      }
+      files.sort();
+      await writeFile(join(outDir, 'sw-assets.json'), `${JSON.stringify(files, null, 2)}\n`);
+    },
+  };
+}
+
 export default defineConfig({
   base: '/SokeriReport/',
   plugins: [
     react(),
+    offlinePrecacheManifest(),
     {
       name: 'inject-csp',
       apply: 'build',
