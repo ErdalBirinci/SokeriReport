@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'sokerireport-shell-';
-const CACHE = `${CACHE_PREFIX}v5`;
+const CACHE = `${CACHE_PREFIX}v6`;
 const SHARE_CACHE = 'sokerireport-share';
 const BASE = new URL('./', self.location.href).pathname;
 const PRECACHE = [
@@ -15,11 +15,36 @@ const PRECACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
+    (async () => {
+      const cache = await caches.open(CACHE);
       // One missing optional asset must not fail the whole install.
-      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {}))))
-      .then(() => self.skipWaiting()),
+      await Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {})));
+
+      // The first page load happens before this worker controls it, so collect the
+      // hashed scripts and styles from the document here. Without this a cold
+      // offline load has the HTML but no app to run in it.
+      try {
+        const response = await fetch(`${BASE}index.html`, { cache: 'no-store' });
+        if (response.ok) {
+          const html = await response.text();
+          const assets = new Set();
+          for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+            const value = match[1];
+            if (!/\.(?:js|css|woff2?)(?:\?|$)/.test(value)) continue;
+            try {
+              assets.add(new URL(value, `${self.location.origin}${BASE}`).href);
+            } catch {
+              /* ignore malformed asset URLs */
+            }
+          }
+          await Promise.all([...assets].map((url) => cache.add(url).catch(() => {})));
+        }
+      } catch {
+        /* the shell is still cached; a later load fills the assets in */
+      }
+
+      await self.skipWaiting();
+    })(),
   );
 });
 
@@ -98,7 +123,10 @@ self.addEventListener('fetch', (event) => {
   // serve the cached copy immediately, then refresh it in the background.
   if (url.pathname.startsWith(`${BASE}assets/`)) {
     event.respondWith(
-      caches.match(request).then((cached) => {
+      // ignoreVary: the install-time request and the page's own request can differ
+      // in Accept-Encoding and mode, and a Vary mismatch would send an offline
+      // visitor to the network for a file that is sitting right there in the cache.
+      caches.match(request, { ignoreSearch: true, ignoreVary: true }).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
           if (response.ok) {
@@ -113,7 +141,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    // Same Vary problem as the assets above: icons and fonts are precached, so an
+    // offline visit must read them from the cache rather than fall back to the network.
+    caches.match(request, { ignoreSearch: true, ignoreVary: true }).then((cached) => {
       const network = fetch(request)
         .then((response) => {
           if (response.ok) {
