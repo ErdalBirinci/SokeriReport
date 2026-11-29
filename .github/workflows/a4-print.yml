@@ -55,7 +55,9 @@ jobs:
         uses: browser-actions/setup-chrome@48483d551c22a1fe6154c6a195ccc6d5773dc8c4 # v2
         with:
           chrome-version: stable
-          install-dependencies: true
+          # setup-chrome compares this to the string "true" and warns on every
+          # other platform, so only the Linux runner installs the packages.
+          install-dependencies: ${{ runner.os == 'Linux' }}
 
       - name: Expose and verify Chrome
         shell: bash
