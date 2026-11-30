@@ -1,4 +1,4 @@
-import { readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -55,11 +55,39 @@ function offlinePrecacheManifest(): Plugin {
   };
 }
 
+/**
+ * The hub fetches this to show which build a visitor is looking at. Written from
+ * package.json, so the number cannot drift from the one in the build.
+ */
+function statusFile(): Plugin {
+  return {
+    name: 'status-json',
+    apply: 'build',
+    async closeBundle() {
+      const { version } = JSON.parse(await readFile('package.json', 'utf8'));
+      await writeFile(
+        join('dist', 'status.json'),
+        `${JSON.stringify(
+          {
+            name: 'SokeriReport',
+            title: 'SokeriReport',
+            url: 'https://erdalbirinci.github.io/SokeriReport/',
+            version,
+          },
+          null,
+          2,
+        )}\n`,
+      );
+    },
+  };
+}
+
 export default defineConfig({
   base: '/SokeriReport/',
   plugins: [
     react(),
     offlinePrecacheManifest(),
+    statusFile(),
     {
       name: 'inject-csp',
       apply: 'build',

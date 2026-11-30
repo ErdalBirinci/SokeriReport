@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "bun test",
     "preview": "vite preview",
+    "og": "node scripts/og.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

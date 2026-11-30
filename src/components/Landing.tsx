@@ -315,6 +315,13 @@ export default function Landing({ onFiles, onDemo, busy }: Props) {
           <span>AES-256 archive</span>
         </div>
       </section>
+
+      <footer className="landing-foot">
+        <span>
+          SokeriReport is one of <a href="https://erdalbirinci.github.io/Sokeri/">Sokeri Labs</a>.
+        </span>
+        <a href="https://erdalbirinci.github.io/Sokeri/disclaimer.html">Disclaimer</a>
+      </footer>
     </div>
   );
 }
