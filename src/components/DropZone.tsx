@@ -46,12 +46,14 @@ export default function DropZone({ onFiles, busy }: Props) {
     }
   };
 
+  // The visible wording is the accessible name: a separate aria-label has to
+  // repeat it word for word or the two drift apart (the title also changes
+  // while a file is being analysed), and axe flags the mismatch.
   return (
     <div
       className={`dropzone${dragging ? ' is-drag' : ''}${busy ? ' is-busy' : ''}`}
       role="button"
       tabIndex={0}
-      aria-label="Upload a glucose data file"
       aria-busy={busy}
       aria-disabled={busy}
       onClick={pick}

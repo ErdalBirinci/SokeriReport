@@ -3,3 +3,6 @@ dist
 dev-server.log
 .DS_Store
 test-results
+
+# Root-level captures: regenerate with a screenshot script, do not commit
+/landing-*.png

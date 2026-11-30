@@ -3273,7 +3273,7 @@ input {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #697f97;
+  color: #52687d;
 }
 
 .summary-kpi b {
@@ -3317,7 +3317,7 @@ input {
   gap: 8px;
   margin-top: 5px;
   font-size: 10.5px;
-  color: #697f97;
+  color: #52687d;
 }
 
 .summary-values {
@@ -3465,7 +3465,7 @@ input {
 .receipt-stats small,
 .receipt-day-label small {
   font-size: 10px;
-  color: #697f97;
+  color: #52687d;
 }
 
 .receipt-chips {
@@ -3602,7 +3602,7 @@ input {
   margin: 0;
   font-size: 10.5px;
   line-height: 1.5;
-  color: #697f97;
+  color: #52687d;
 }
 
 .hypo-safety {
@@ -3636,7 +3636,7 @@ input {
 .hypo-safety-note {
   font-size: 10px;
   line-height: 1.45;
-  color: #697f97;
+  color: #52687d;
 }
 
 .hypo-safety-warning {

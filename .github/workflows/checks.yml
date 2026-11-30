@@ -28,6 +28,19 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The same link check the Pages build runs, so a dead link is a red pull
+      # request instead of a red main.
+      - name: Build site
+        run: bun run build
+      - name: Published links
+        uses: ErdalBirinci/Sokeri/.github/actions/doc-links@main
+        with:
+          dir: dist
+          base: /SokeriReport/
+          # A bundled dependency carries its own example addresses; those are
+          # not links this project publishes.
+          ignore: https://foo.bar
+
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
 
