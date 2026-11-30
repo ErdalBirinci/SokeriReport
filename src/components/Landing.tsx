@@ -318,7 +318,7 @@ export default function Landing({ onFiles, onDemo, busy }: Props) {
 
       <footer className="landing-foot">
         <span>
-          SokeriReport is one of <a href="https://erdalbirinci.github.io/Sokeri/">Sokeri Six</a>.
+          SokeriReport is one of <a href="https://erdalbirinci.github.io/Sokeri/">Sokeri Labs</a>.
         </span>
         <a href="https://erdalbirinci.github.io/Sokeri/disclaimer.html">Disclaimer</a>
       </footer>
