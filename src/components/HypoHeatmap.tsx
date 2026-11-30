@@ -27,7 +27,7 @@ export default function HypoHeatmap({ matrix, unit, threshold }: Props) {
 
   return (
     <div className="hypo-heatmap" role="img" aria-label={description}>
-      <div className="heatmap-scroll">
+      <div className="heatmap-scroll" tabIndex={0}>
         <div className="heatmap-grid" style={{ gridTemplateColumns: `54px repeat(24, minmax(18px, 1fr))` }}>
           <span className="heatmap-corner" />
           {hours.map((hour) => (

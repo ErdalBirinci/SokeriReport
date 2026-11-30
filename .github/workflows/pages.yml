@@ -32,6 +32,20 @@ jobs:
       - name: Build site
         run: bun run build
 
+      # Every link on the built pages, internal paths against dist/ and external
+      # URLs (the other tools) against the network. Shared with the Sokeri repos.
+      - name: Published links
+        uses: ErdalBirinci/Sokeri/.github/actions/doc-links@main
+        with:
+          dir: dist
+          base: /SokeriReport/
+
+      - name: Install Chromium
+        run: bun x playwright install --with-deps chromium
+
+      - name: Accessibility
+        run: bun run test:e2e
+
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
