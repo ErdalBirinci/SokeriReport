@@ -39,6 +39,9 @@ jobs:
         with:
           dir: dist
           base: /SokeriReport/
+          # A bundled dependency carries its own example addresses; those are
+          # not links this project publishes.
+          ignore: https://foo.bar
 
       - name: Install Chromium
         run: bun x playwright install --with-deps chromium
