@@ -46,7 +46,7 @@ jobs:
       - name: Install Chromium
         run: bun x playwright install --with-deps chromium
 
-      - name: Accessibility
+      - name: Browser tests
         run: bun run test:e2e
 
       - name: Configure Pages

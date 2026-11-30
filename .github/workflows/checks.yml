@@ -2,9 +2,9 @@ name: Checks
 
 # The service worker decides what a returning visitor is served offline and the
 # unit tests never open a page, so the cache rules get their own browser run.
+# Pull requests only: pages.yml runs the same commands on main, before it
+# publishes, so a push does not need them twice.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
