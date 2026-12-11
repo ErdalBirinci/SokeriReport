@@ -321,6 +321,7 @@ export default function Landing({ onFiles, onDemo, busy }: Props) {
           SokeriReport is one of <a href="https://erdalbirinci.github.io/SokeriLabs/">Sokeri Labs</a>.
         </span>
         <a href="https://erdalbirinci.github.io/SokeriLabs/disclaimer.html">Disclaimer</a>
+        <a href="https://erdalbirinci.github.io/SokeriLabs/privacy.html">Privacy</a>
       </footer>
     </div>
   );
