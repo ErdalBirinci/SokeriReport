@@ -4,7 +4,13 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles.css';
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root');
+if (!container) throw new Error('Root element not found.');
+
+// Drop the static first-paint hero before React takes over.
+container.replaceChildren();
+
+createRoot(container).render(
   <StrictMode>
     <ErrorBoundary>
       <App />
