@@ -75,6 +75,7 @@ export default function App() {
   const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
   const compareInput = useRef<HTMLInputElement>(null);
   const addInput = useRef<HTMLInputElement>(null);
+  const newFileInput = useRef<HTMLInputElement>(null);
   /** Tokens make the latest file win when two parses overlap. */
   const parseToken = useRef(0);
   const compareToken = useRef(0);
@@ -578,18 +579,22 @@ export default function App() {
           </span>
           {dataset || summaryImport ? (
             <>
-              <button className="btn btn-ghost btn-sm" type="button" onClick={loadDemo}>
+              <button className="btn btn-ghost btn-sm topbar-secondary" type="button" onClick={loadDemo}>
                 Sample data
               </button>
-              <button className="btn btn-ghost btn-sm" type="button" onClick={reset}>
+              <button className="btn btn-ghost btn-sm topbar-secondary" type="button" onClick={reset}>
                 New file
               </button>
-              <button className="btn btn-ghost btn-sm" type="button" onClick={() => void openArchive()}>
-                Saved
+              <button
+                className="btn btn-ghost btn-sm topbar-secondary"
+                type="button"
+                onClick={() => void openArchive()}
+              >
+                Saved reports
               </button>
               {dataset && (
                 <button
-                  className="btn btn-ghost btn-sm"
+                  className="btn btn-ghost btn-sm topbar-secondary"
                   type="button"
                   onClick={() => addInput.current?.click()}
                   disabled={busy}
@@ -598,12 +603,37 @@ export default function App() {
                 </button>
               )}
               <button
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost btn-sm topbar-secondary"
                 type="button"
                 onClick={() => setSettingsOpen(true)}
               >
                 Print setup
               </button>
+              <details className="more-menu no-print">
+                <summary className="btn btn-ghost btn-sm">More</summary>
+                <div className="more-menu__list" role="group" aria-label="More actions">
+                  <button type="button" onClick={loadDemo}>
+                    Sample data
+                  </button>
+                  <button type="button" onClick={reset}>
+                    New file
+                  </button>
+                  <button type="button" onClick={() => void openArchive()}>
+                    Saved reports
+                  </button>
+                  {dataset && (
+                    <button type="button" onClick={() => addInput.current?.click()} disabled={busy}>
+                      Add data
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setSettingsOpen(true)}>
+                    Print setup
+                  </button>
+                  <a href="https://erdalbirinci.github.io/SokeriLabs/" aria-label="Sokeri Labs home">
+                    ← Sokeri Labs
+                  </a>
+                </div>
+              </details>
               <button
                 className="btn btn-primary btn-sm"
                 type="button"
@@ -624,14 +654,39 @@ export default function App() {
             </>
           ) : (
             <>
-              <button className="btn btn-ghost btn-sm" type="button" onClick={() => void openArchive()}>
+              <button
+                className="btn btn-ghost btn-sm topbar-secondary"
+                type="button"
+                onClick={() => void openArchive()}
+              >
                 Saved reports
               </button>
-              <button className="btn btn-ghost btn-sm" type="button" onClick={loadDemo}>
+              <button
+                className="btn btn-ghost btn-sm topbar-secondary"
+                type="button"
+                onClick={loadDemo}
+              >
                 Try with sample data
               </button>
+              <details className="more-menu no-print">
+                <summary className="btn btn-ghost btn-sm">More</summary>
+                <div className="more-menu__list" role="group" aria-label="More actions">
+                  <button type="button" onClick={() => void openArchive()}>
+                    Saved reports
+                  </button>
+                  <button type="button" onClick={loadDemo}>
+                    Try with sample data
+                  </button>
+                  <a href="https://erdalbirinci.github.io/SokeriLabs/" aria-label="Sokeri Labs home">
+                    ← Sokeri Labs
+                  </a>
+                </div>
+              </details>
             </>
           )}
+          <a className="topbar-family" href="https://erdalbirinci.github.io/SokeriLabs/" aria-label="Sokeri Labs home">
+            ← Sokeri Labs
+          </a>
         </div>
       </header>
 
@@ -644,6 +699,19 @@ export default function App() {
           const files = Array.from(event.target.files ?? []);
           event.target.value = '';
           void handleCompareFile(files);
+        }}
+      />
+
+      <input
+        ref={newFileInput}
+        type="file"
+        accept=".csv,.tsv,.txt,.json,.pdf,application/pdf"
+        multiple
+        hidden
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          event.target.value = '';
+          void handleFiles(files);
         }}
       />
 
@@ -728,6 +796,13 @@ export default function App() {
           <div>
             <strong>Could not analyze the file.</strong> {error}
             {diagnostics && <ImportDiagnostics diagnostics={diagnostics} />}
+            <button
+              className="btn btn-ghost btn-sm error-retry"
+              type="button"
+              onClick={() => newFileInput.current?.click()}
+            >
+              Choose another file
+            </button>
           </div>
         </div>
       )}
