@@ -175,23 +175,33 @@ export default function Report({
         </div>
       </header>
 
-      {warnings.length > 0 && (
-        <div className="warnbar">
-          {warnings.map((warning) => (
-            <span className="warn-chip" key={warning}>
-              {warning}
-            </span>
-          ))}
-        </div>
-      )}
+      <details className="import-details">
+        <summary>
+          Import details
+          {warnings.some((warning) => warning.startsWith('Sample data')) ? (
+            <span className="import-details__tag">Sample data</span>
+          ) : null}
+        </summary>
+        <div className="import-details__body">
+          {warnings.length > 0 && (
+            <div className="warnbar">
+              {warnings.map((warning) => (
+                <span className="warn-chip" key={warning}>
+                  {warning}
+                </span>
+              ))}
+            </div>
+          )}
 
-      <ImportReceipt
-        dataset={receiptDataset}
-        diagnostics={diagnostics}
-        excluded={excluded}
-        onExcludedChange={onExcludedChange}
-        anonymise={printOptions.anonymise}
-      />
+          <ImportReceipt
+            dataset={receiptDataset}
+            diagnostics={diagnostics}
+            excluded={excluded}
+            onExcludedChange={onExcludedChange}
+            anonymise={printOptions.anonymise}
+          />
+        </div>
+      </details>
 
       <div className="formatbar">
         {dataset.meta.time.absolute ? (
