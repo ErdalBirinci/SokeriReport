@@ -12,6 +12,7 @@ import type {
   TimeMeta,
 } from './types';
 import { parseSummaryPdf } from './summaryPdf';
+import { parseSokeriEnvelope } from './sokeri';
 
 const MMOL_FACTOR = 18.0182;
 
@@ -1545,6 +1546,17 @@ function parseText(
       'The file looks empty.',
       makeDiagnostics({ notes: ['The decoded file contained no text.'] }),
     );
+  }
+
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (parsed && typeof parsed === 'object' && (parsed as Record<string, unknown>).format === 'sokeri') {
+        return parseSokeriEnvelope(parsed, fileName);
+      }
+    } catch {
+      // Not valid JSON: parseNightscout below reports the JSON error.
+    }
   }
 
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {

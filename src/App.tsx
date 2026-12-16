@@ -31,6 +31,7 @@ import {
 } from './lib/period';
 import { prepareReportForPrint, resetPrintFit, type PrintPreflight } from './lib/printFit';
 import { loadPrintOptions, savePrintOptions, type PrintOptions } from './lib/printOptions';
+import { buildSokeriEnvelope, sokeriFileName } from './lib/sokeri';
 import { buildSummary } from './lib/summary';
 import type { Dataset, DateOrder, ParseDiagnostics, SummaryImport } from './lib/types';
 
@@ -295,6 +296,21 @@ export default function App() {
     },
     [dataset, excluded, warnings],
   );
+
+  const downloadSokeriExport = useCallback(() => {
+    if (!effectiveDataset) return;
+    const envelope = buildSokeriEnvelope(effectiveDataset);
+    const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = sokeriFileName();
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, [effectiveDataset]);
 
   const handlePrint = useCallback(() => {
     const result = prepareReportForPrint();
@@ -609,6 +625,13 @@ export default function App() {
               >
                 Print setup
               </button>
+              <button
+                className="btn btn-ghost btn-sm topbar-secondary"
+                type="button"
+                onClick={downloadSokeriExport}
+              >
+                Export .sokeri.json
+              </button>
               <details className="more-menu no-print">
                 <summary className="btn btn-ghost btn-sm">More</summary>
                 <div className="more-menu__list" role="group" aria-label="More actions">
@@ -628,6 +651,9 @@ export default function App() {
                   )}
                   <button type="button" onClick={() => setSettingsOpen(true)}>
                     Print setup
+                  </button>
+                  <button type="button" onClick={downloadSokeriExport}>
+                    Export .sokeri.json
                   </button>
                   <a href="https://erdalbirinci.github.io/SokeriLabs/" aria-label="Sokeri Labs home">
                     ← Sokeri Labs
