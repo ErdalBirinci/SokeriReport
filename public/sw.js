@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'sokerireport-shell-';
-const CACHE = `${CACHE_PREFIX}v7`;
+const CACHE = `${CACHE_PREFIX}v8`;
 const SHARE_CACHE = 'sokerireport-share';
 const BASE = new URL('./', self.location.href).pathname;
 const PRECACHE = [

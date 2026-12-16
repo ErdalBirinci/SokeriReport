@@ -27,6 +27,10 @@ no server.
   and note out of the printed summary; the PDF filename is built from the dates, not the patient.
 - **Encrypted local archive.** Save a report in the browser under a passphrase (PBKDF2 + AES-GCM) and
   reopen it later without keeping the original export around.
+- **Shared `.sokeri.json` envelope.** Import a `.sokeri.json` file from another Sokeri tool (its
+  readings, meals and doses are read; site records are ignored with a note), and export the current
+  report through **More → Export .sokeri.json** in format version 1.1, the open format specified at
+  https://github.com/ErdalBirinci/SokeriLabs/blob/main/docs/format/sokeri-format.md.
 - **Sample data.** `Try with sample data` loads 90 synthetic days, so the report can be seen before
   any real file is opened.
 
@@ -65,7 +69,7 @@ clinic files, the archive format, and the A4 print layout. Fixtures live in `tes
 src/
 ├── App.tsx                 state, file handling, print preflight
 ├── components/             landing, report, comparison, archive, print dialogs
-└── lib/                    parse, metrics, period, summary, archive, print fit
+└── lib/                    parse, metrics, period, summary, archive, sokeri envelope, print fit
 test/                       unit, corpus and layout tests
 public/                     manifest, icons, service worker
 .github/workflows/          Pages deploy and the A4 print check
